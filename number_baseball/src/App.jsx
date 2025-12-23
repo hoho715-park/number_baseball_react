@@ -1,35 +1,78 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [answer, setAnswer] = useState(generateAnswer());
+  const [input, setInput] = useState("");
+  const [result, setResult] = useState([]);
+  const [tryCount, setTryCount] = useState(0);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    if (input.length !== 3) {
+      alert("3자리 숫자를 입력하세요");
+      return;
+    }
+
+    const guess = input.split("").map(Number);
+    const { strike, ball } = checkResult(answer, guess);
+
+    const newResult = `${input} → ${strike}S ${ball}B`;
+    setResult([...result, newResult]);
+    setTryCount(tryCount + 1);
+
+    if (strike === 3) {
+      alert("🎉 정답입니다!");
+      setAnswer(generateAnswer());
+      setResult([]);
+      setTryCount(0);
+    }
+
+    setInput("");
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div style={{ padding: 20 }}>
+      <h1>⚾ 숫자야구 게임</h1>
+      <p>시도 횟수: {tryCount}</p>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={3}
+        />
+        <button>입력</button>
+      </form>
+
+      <ul>
+        {result.map((r, idx) => (
+          <li key={idx}>{r}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
-export default App
+function generateAnswer() {
+  const numbers = [];
+  while (numbers.length < 3) {
+    const num = Math.floor(Math.random() * 9) + 1;
+    if (!numbers.includes(num)) numbers.push(num);
+  }
+  return numbers;
+}
+
+function checkResult(answer, guess) {
+  let strike = 0;
+  let ball = 0;
+
+  guess.forEach((num, idx) => {
+    if (num === answer[idx]) strike++;
+    else if (answer.includes(num)) ball++;
+  });
+
+  return { strike, ball };
+}
+
+export default App;
